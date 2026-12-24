@@ -1,0 +1,7 @@
+2026-12-23T10:00:01Z INFO api latency_ms=42 status=200 path=/health
+2026-12-23T10:00:05Z INFO api latency_ms=55 status=200 path=/predict
+2026-12-23T10:00:10Z INFO api latency_ms=48 status=200 path=/predict
+2026-12-23T10:00:15Z WARN api latency_ms=210 status=429 path=/predict
+2026-12-23T10:00:20Z ERROR db latency_ms=4500 status=500 path=/predict msg="connection timeout"
+2026-12-23T10:00:25Z INFO api latency_ms=44 status=200 path=/health
+2026-12-23T10:00:30Z ERROR pod latency_ms=3200 status=503 path=/predict msg="OOMKilled restart"
