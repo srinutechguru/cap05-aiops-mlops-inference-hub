@@ -1,0 +1,22 @@
+================================================================================
+cap05-aiops-mlops-inference-hub — JENKINS GITOPS + ARGOCD RUNBOOK
+================================================================================
+
+1. Required Jenkins Credentials
+   - dockerhub-creds   (Username/Password)
+   - github-creds      (Username/Password — PAT with repo write scope)
+   - slack-webhook-url (Secret text)
+
+2. Create GitOps Pipeline Job
+   - Name: cap05-aiops-mlops-gitops
+   - Script Path: Jenkinsfile.gitops
+
+3. Deploy ArgoCD ApplicationSet
+   kubectl apply -f argocd/applicationset.yaml
+   kubectl get applications -n argocd | grep cap05
+
+4. Expected GitOps Flow
+   - Jenkins bumps both srinutechguru/cap05-mlops-api & cap05-aiops-cron tags in
+     k8s/overlays/dev/kustomization.yaml with [skip ci].
+   - ArgoCD detects drift and auto-syncs cap05-dev.
+   - Promote higher environments sequentially via PR (qa -> perf -> uat -> pre-prod -> prod).

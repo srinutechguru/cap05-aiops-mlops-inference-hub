@@ -1,0 +1,18 @@
+================================================================================
+cap05-aiops-mlops-inference-hub — METHOD 2: AWS S3 MODEL BUCKET RUNBOOK
+================================================================================
+
+1. Provision Private, Versioned, Encrypted S3 Model Bucket
+   cd terraform/method2-aws-eks
+   terraform init
+   terraform validate
+   terraform plan
+   terraform apply -auto-approve
+
+2. Apply Production Overlay (3 replicas + HPA 3-10 + PDB min 2 + ALB Ingress)
+   kubectl apply -k ../../k8s/overlays/prod
+   kubectl get hpa,pdb,ingress,cronjob -n cap05-prod
+
+3. Cleanup
+   kubectl delete -k ../../k8s/overlays/prod
+   terraform destroy -auto-approve

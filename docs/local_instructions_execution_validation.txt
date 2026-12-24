@@ -1,0 +1,45 @@
+================================================================================
+cap05-aiops-mlops-inference-hub — METHOD 1: LOCAL KIND (cka) RUNBOOK
+================================================================================
+
+1. Bootstrap & Validate
+   cp .env.example .env
+   chmod +x scripts/*.sh
+   ./scripts/autofix.sh
+   ./scripts/validate.sh
+
+2. Provision 6 Namespaces via Terraform (Method 1)
+   cd terraform/method1-local-kind
+   terraform init && terraform validate && terraform apply -auto-approve
+   cd ../..
+
+   Sample Output:
+   created_namespaces = ["cap05-dev", "cap05-perf", "cap05-pre-prod", "cap05-prod", "cap05-qa", "cap05-uat"]
+
+3. Build & Load Both Images into KinD (cka)
+   ./scripts/build-and-load.sh v1.0.0
+
+4. Deploy dev Overlay & Verify API + CronJob
+   kubectl apply -k k8s/overlays/dev
+   kubectl rollout status deployment/mlops-api -n cap05-dev --timeout=120s
+   kubectl get cronjob aiops-log-analyzer -n cap05-dev
+
+5. Test Real-Time Inference & Metrics (Port-Forward)
+   kubectl port-forward svc/mlops-api 8000:80 -n cap05-dev &
+   curl -sf http://localhost:8000/health && echo ""
+   curl -sf -X POST http://localhost:8000/predict \
+     -H "Content-Type: application/json" \
+     -d '{"glucose":155,"bmi":31.2,"age":48,"blood_pressure":82}' && echo ""
+   curl -sf http://localhost:8000/metrics | grep srinutechguru_cap05_predictions_total
+
+   Expected Output:
+   {"status":"UP","service":"cap05-mlops-api","environment":"dev"}
+   {"prediction":1,"label":"HIGH_RISK","confidence":0.97,"environment":"dev"}
+
+6. Trigger One-Off AIOps Log Analysis Job
+   kubectl create job --from=cronjob/aiops-log-analyzer aiops-manual-test -n cap05-dev
+   kubectl logs job/aiops-manual-test -n cap05-dev
+
+7. Cleanup
+   kubectl delete -k k8s/overlays/dev
+   cd terraform/method1-local-kind && terraform destroy -auto-approve && cd ../..
