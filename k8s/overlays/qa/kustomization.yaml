@@ -1,0 +1,31 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: cap05-qa
+resources:
+  - ../../base
+labels:
+  - includeSelectors: false
+    includeTemplates: true
+    pairs:
+      env: qa
+replicas:
+  - name: mlops-api
+    count: 1
+patches:
+  - target:
+      kind: Deployment
+      name: mlops-api
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/env/0/value
+        value: "qa"
+  - target:
+      kind: CronJob
+      name: aiops-log-analyzer
+    patch: |-
+      - op: replace
+        path: /spec/jobTemplate/spec/template/spec/containers/0/env/0/value
+        value: "qa"
+      - op: replace
+        path: /spec/jobTemplate/spec/template/spec/containers/0/env/1/value
+        value: "0.18"

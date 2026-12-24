@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: cap05-aiops-mlops-envs
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - env: dev
+            namespace: cap05-dev
+          - env: qa
+            namespace: cap05-qa
+          - env: perf
+            namespace: cap05-perf
+          - env: uat
+            namespace: cap05-uat
+          - env: pre-prod
+            namespace: cap05-pre-prod
+          - env: prod
+            namespace: cap05-prod
+  template:
+    metadata:
+      name: "cap05-{{env}}"
+      labels:
+        app: cap05-aiops-mlops-inference-hub
+        env: "{{env}}"
+    spec:
+      project: default
+      source:
+        repoURL: "https://github.com/srinutechguru/cap05-aiops-mlops-inference-hub.git"
+        targetRevision: HEAD
+        path: "k8s/overlays/{{env}}"
+      destination:
+        server: "https://kubernetes.default.svc"
+        namespace: "{{namespace}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ApplyOutOfSyncOnly=true
+          - ServerSideApply=true
